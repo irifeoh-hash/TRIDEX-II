@@ -268,6 +268,7 @@ private:
     juce::HyperlinkButton instagram { "www.instagram.com/irife", juce::URL ("https://www.instagram.com/irife") };
     juce::TextButton close { "CLOSE" };
     std::function<void()> closeFn;
+    juce::Image logo, wordmark;   // owned per instance: never static (see TridexPanel)
 };
 
 // Clickable area over the logo in the top bar.
@@ -417,6 +418,10 @@ private:
     int pendingBank = 0;
     juce::Rectangle<int> lcd;
     juce::String lcdText;
+    // Logos are loaded per editor, never held in function statics: a static juce::Image outlives
+    // JUCE's GUI shutdown and is destroyed when the host unloads the plug-in, which crashes hosts
+    // (on Windows the image is a Direct2D resource by then torn down).
+    juce::Image logo, wordmark;
 
     juce::MidiKeyboardComponent keyboard { proc.keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard };
 };

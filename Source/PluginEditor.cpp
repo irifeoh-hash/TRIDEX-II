@@ -595,6 +595,8 @@ void GateGrid::paint (juce::Graphics& g)
 //==============================================================================
 AboutPage::AboutPage (std::function<void()> onClose) : closeFn (std::move (onClose))
 {
+    logo     = juce::ImageFileFormat::loadFrom (BinaryData::irife_logo_png, BinaryData::irife_logo_pngSize);
+    wordmark = juce::ImageFileFormat::loadFrom (BinaryData::tridex_logo_png, BinaryData::tridex_logo_pngSize);
     const int W = TridexPanel::kW - 48, H = kLowerY - 40;
     setSize (W, H);
     instagram.setFont (juce::FontOptions (16.0f, juce::Font::bold), false, juce::Justification::centredLeft);
@@ -615,14 +617,12 @@ void AboutPage::paint (juce::Graphics& g)
     paintPageFrame (g, *this);
 
     // Logo, large, on the left
-    static const juce::Image logo = juce::ImageCache::getFromMemory (BinaryData::irife_logo_png, BinaryData::irife_logo_pngSize);
     if (logo.isValid())
     {
         g.setOpacity (1.0f);   // draw at full strength (the border colour above is translucent)
         g.drawImageWithin (logo, 40, 70, 250, 120, juce::RectanglePlacement::centred);
     }
 
-    static const juce::Image wordmark = juce::ImageCache::getFromMemory (BinaryData::tridex_logo_png, BinaryData::tridex_logo_pngSize);
     if (wordmark.isValid())
     {
         g.setOpacity (1.0f);
@@ -1451,6 +1451,8 @@ void TridexPanel::text (juce::Rectangle<float> r, const juce::String& s, float s
 //==============================================================================
 TridexPanel::TridexPanel (TridexProcessor& p) : proc (p)
 {
+    logo     = juce::ImageFileFormat::loadFrom (BinaryData::irife_logo_png, BinaryData::irife_logo_pngSize);
+    wordmark = juce::ImageFileFormat::loadFrom (BinaryData::tridex_logo_png, BinaryData::tridex_logo_pngSize);
     setLookAndFeel (&lnf);
     setSize (kW, kH);
 
@@ -1784,6 +1786,7 @@ TridexPanel::TridexPanel (TridexProcessor& p) : proc (p)
 TridexPanel::~TridexPanel()
 {
     stopTimer();
+    juce::PopupMenu::dismissAllActiveMenus();   // a menu left open must not outlive the panel or its look-and-feel
     setLookAndFeel (nullptr);
 }
 
@@ -1935,11 +1938,9 @@ void TridexPanel::paint (juce::Graphics& g)
     g.fillRect (0, kH - kRail, kW, kRail);
 
     // Header: original wordmark + program display
-    static const juce::Image wordmark = juce::ImageCache::getFromMemory (BinaryData::tridex_logo_png, BinaryData::tridex_logo_pngSize);
     if (wordmark.isValid())
         g.drawImageWithin (wordmark, 34, 5, 150, 29, juce::RectanglePlacement::xLeft | juce::RectanglePlacement::yMid);
     // I Rife logo, small, beside the wordmark
-    static const juce::Image logo = juce::ImageCache::getFromMemory (BinaryData::irife_logo_png, BinaryData::irife_logo_pngSize);
     if (logo.isValid())
         g.drawImageWithin (logo, 190, 3, 96, 32, juce::RectanglePlacement::xLeft | juce::RectanglePlacement::yMid | juce::RectanglePlacement::onlyReduceInSize);
 

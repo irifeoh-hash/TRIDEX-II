@@ -7,7 +7,7 @@ class TridexProcessor : public juce::AudioProcessor, private juce::AsyncUpdater
 {
 public:
     TridexProcessor();
-    ~TridexProcessor() override = default;
+    ~TridexProcessor() override { cancelPendingUpdate(); }
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
