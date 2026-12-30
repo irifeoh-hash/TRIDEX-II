@@ -205,9 +205,10 @@ struct Ensemble
             float d = delayMs * 0.001f * sr;
             float rp = (float) w - d;
             while (rp < 0.0f) rp += (float) n;
-            const int i0 = (int) rp;
-            const int i1 = (i0 + 1) % n;
+            int i0 = (int) rp;
             const float fr = rp - (float) i0;
+            if (i0 >= n) i0 -= n;   // rp just below 0 can round up to exactly n: wrap, never read past the end
+            const int i1 = (i0 + 1) % n;
             tap[i] = bbdLp[i].process (buf[(size_t) i0] + fr * (buf[(size_t) i1] - buf[(size_t) i0]));
         }
 
@@ -313,8 +314,10 @@ struct DelayLine
         const int n = (int) buf.size();
         float rp = (float) (w - 1) - std::clamp (delaySamples, 0.0f, (float) n - 3.0f);
         while (rp < 0.0f) rp += (float) n;
-        const int i0 = (int) rp, i1 = (i0 + 1) % n;
+        int i0 = (int) rp;
         const float fr = rp - (float) i0;
+        if (i0 >= n) i0 -= n;   // rp just below 0 can round up to exactly n: wrap, never read past the end
+        const int i1 = (i0 + 1) % n;
         return buf[(size_t) i0] + fr * (buf[(size_t) i1] - buf[(size_t) i0]);
     }
 
